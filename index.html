@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0f">
+<title>DARE CLUB FZN by @fzn_thahseer</title>
+<meta name="description" content="DARE CLUB FZN by @fzn_thahseer - Spin daily 24-hour challenges, track your streak, and share your completion poster.">
+<style>
+:root{--bg:#0a0a0f;--lime:#ccff00;--vio:#7c3aed;--txt:#f5f5fa;--mut:#a3a3b8;--glass:rgba(255,255,255,.06);--line:rgba(255,255,255,.12)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(90% 45% at 100% 0,rgba(124,58,237,.35),transparent),var(--bg);color:var(--txt);font:16px/1.4 "Plus Jakarta Sans",Inter,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+main{max-width:480px;margin:auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1{font-size:30px;font-weight:900;font-style:italic;letter-spacing:-1px}
+h2{font-size:20px;margin:28px 0 10px}
+a{color:var(--lime)}
+.streak{background:var(--lime);color:#000;font-weight:900;padding:8px 14px;border-radius:99px;white-space:nowrap}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:24px;padding:20px;backdrop-filter:blur(14px);margin-top:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+button,input{font:inherit;color:inherit;min-height:50px;border-radius:16px;border:1px solid var(--line)}
+button{background:var(--glass);font-weight:800;padding:0 16px;cursor:pointer;transition:transform .1s}
+button:active{transform:scale(.96)}
+button:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+input{width:100%;background:#15151f;padding:0 14px}
+.pill{min-height:42px;border-radius:99px}
+.on{background:var(--vio);border-color:var(--vio)}
+.big{width:100%;min-height:62px;margin-top:12px;background:var(--lime);color:#000;border:0;font-weight:900;font-size:18px}
+#slot{min-height:130px;display:grid;place-items:center;text-align:center;font-size:30px;font-weight:900;line-height:1.1;overflow-wrap:anywhere}
+.spinning{color:var(--lime);animation:roll .12s linear infinite}
+@keyframes roll{from{transform:translateY(-12px);opacity:.4}to{transform:translateY(12px)}}
+#tag{text-align:center;color:var(--mut)}
+#timer{text-align:center;font-size:48px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--lime)}
+.hide{display:none!important}
+dialog{margin:auto;width:min(94vw,440px);max-height:92dvh;background:#14141d;color:var(--txt);border:1px solid var(--vio);border-radius:24px;padding:20px}
+dialog::backdrop{background:rgba(0,0,0,.75)}
+dialog h2{margin:0 0 12px}
+#poster{display:block;width:100%;max-width:300px;margin:0 auto 12px;border-radius:18px;aspect-ratio:9/16}
+.stack{display:grid;gap:8px;margin-top:10px}
+li{list-style:none;padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+small{color:var(--mut)}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:var(--lime);color:#000;font-weight:800;padding:12px 20px;border-radius:99px;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(rgba(204,255,0,.06) 1px,transparent 1px) 0 0/32px 32px,linear-gradient(90deg,rgba(124,58,237,.14) 1px,transparent 1px) 0 0/32px 32px}
+.card{-webkit-backdrop-filter:blur(14px)}
+#done{box-shadow:0 0 28px rgba(204,255,0,.55)}
+#check{margin:auto auto 0;width:min(100%,480px);border-radius:28px 28px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.stats span,.stats a{border:1px solid var(--line);border-radius:99px;padding:8px 12px;font-weight:800;text-decoration:none;background:var(--glass)}
+footer{text-align:center;margin-top:28px}
+</style>
+</head>
+<body>
+<main>
+  <header><h1>DARE CLUB FZN<small style="display:block;font-size:14px;font-style:normal;letter-spacing:0">by @fzn_thahseer</small></h1><button id="mute" aria-label="Mute or unmute sounds"></button></header>
+  <div class="stats"><a href="https://instagram.com/fzn_thahseer" target="_blank" rel="noopener">@fzn_thahseer ✔</a><span id="streak"></span><span id="count"></span></div>
+
+  <h2>Pick your dare</h2>
+  <div class="row" id="cats"></div>
+  <div class="card">
+    <div id="slot" aria-live="polite">Feeling brave?</div>
+    <p id="tag">Spin for a 24-hour challenge</p>
+    <button class="big" id="spin">🎲 SPIN NEW CHALLENGE</button>
+  </div>
+  <div class="card">
+    <label for="custom"><b>Create your own custom challenge</b></label>
+    <div class="stack"><input id="custom" maxlength="60" placeholder="e.g., 100 squats before 9 PM"><button id="add">Start Custom Dare</button></div>
+  </div>
+
+  <div class="card hide" id="active">
+    <p id="activeName" style="text-align:center;font-weight:900;font-size:20px"></p>
+    <div id="timer"></div>
+    <p style="text-align:center"><small>Time left</small></p>
+    <button class="big" id="done">✅ I COMPLETED THIS</button>
+    <div class="stack"><button id="reroll">🔄 Reroll</button></div>
+  </div>
+
+  <h2>Completed dares wall</h2>
+  <ul id="history"></ul>
+  <footer><button id="gear" aria-label="Edit website link">⚙️</button>
+  <div class="stack hide" id="settings"><label for="url">Website link for posters and copying</label><input id="url" inputmode="url"><button id="saveUrl">Save link</button></div></footer>
+</main>
+
+<dialog id="check">
+  <h2>How did it feel?</h2>
+  <div class="row" id="moods"></div>
+  <p style="margin:16px 0 8px"><label for="quote">Share your experience</label></p>
+  <input id="quote" maxlength="110" placeholder="How did it go?">
+  <div class="row" id="chips" style="margin-top:8px"></div>
+  <button class="big" id="make">🎨 Create My Story Poster</button>
+  <div class="stack"><button data-close>Not yet</button></div>
+</dialog>
+
+<dialog id="share">
+  <canvas id="poster" width="1080" height="1920" aria-label="Your story poster"></canvas>
+  <div class="stack">
+    <button class="big" id="send">📤 Share Poster to Instagram / WhatsApp</button>
+    <button id="save">⬇️ Save Poster Image</button>
+    <button id="copy">🔗 Copy Website Link</button>
+    <button data-close>Close</button>
+  </div>
+</dialog>
+
+<canvas id="fx"></canvas>
+<div id="toast" class="hide" role="status"></div>
+
+<script>
+const DEF="fzn-thahseer.github.io/dareclub";
+const LV={E:["EASY",100],H:["HARD",250],B:["BEAST MODE",500]};
+const LIST={
+"Fitness 💪":"100 Push-Ups Before Midnight:B|5km Run/Walk:H|150 Squats Today:H|Hold a 2-Minute Plank:H|Drink 3 Liters of Water:E|20-Minute Stretch Session:E|10,000 Steps Today:H|50 Burpees Today:B|Dance Nonstop for 3 Songs:E|100 Jumping Jacks:E|Walk After Every Meal:E|3 Sets of 20 Lunges:H|Hold a 60-Second Wall Sit 3 Times:H|Take the Stairs All Day:E|200 Skipping Rope Jumps:H|30-Minute Bike Ride:H|100 Sit-Ups Today:B|10-Minute Morning Yoga:E|Balance on One Leg for 1 Minute Each Side:E|20-Minute Jog Without Stopping:H|3 Rounds of 15 Squat Jumps:H|Play an Outdoor Sport for 45 Minutes:H|Stand Up and Stretch Every Hour:E|15,000 Steps Today:B|30-Minute Full-Body Workout:B",
+"Mindset 🧠":"No Sugar for 24 Hours:H|No Phone 1 Hour Before Bed:E|Write 3 Things You're Grateful For:E|Read 30 Pages:H|10 Minutes of Silent Meditation:E|No Complaining for 24 Hours:B|No Social Media All Day:B|Zero Social Media Until 8 PM:H|Make Your Bed Right After Waking:E|Write Down 3 Goals for This Week:E|Journal for 10 Minutes:E|No Snooze Button Tomorrow:H|Watch a Sunrise or Sunset:E|Study 1 Hour With Your Phone Away:H|Delete 50 Old Photos:E|Say 3 Good Things About Yourself:E|Finish One Task You Keep Putting Off:H|No Short Videos for 24 Hours:B|Write a Letter to Your Future Self:E|Learn One New Skill for 30 Minutes:H|Plan Tomorrow Before Bed:E|In Bed With Lights Off by Half Past Ten:H|No Gaming for 24 Hours:H|Spend 20 Minutes in Nature Without Music:E|2 Hours of Deep Focus on One Goal:B",
+"Social 🗣️":"Compliment 3 Strangers:H|Call Someone You Miss:E|Thank Someone Properly:E|Start a Chat With Someone New:H|Treat a Friend:E|Eat a Meal With Company, No Screens:E|Send 3 Kind Voice Notes:E|Help Someone Without Being Asked:E|Tell a Family Member You Appreciate Them:E|Message an Old School Friend:E|Cook Something for Your Family:H|Give a Sincere Compliment to a Teacher or Coworker:E|Help With a Chore Without Being Asked:E|Ask an Elder About Their Childhood:E|Write a Thank-You Note by Hand:E|Share Your Favourite Song With a Friend:E|Introduce Yourself to Someone New:H|Hold the Door for 5 People:E|Listen Without Interrupting All Day:B|Invite a Friend for a Walk:E|Teach Someone Something You Know:H|Post a Kind Shout-Out for a Friend:E|Apologise for Something You Owe an Apology For:B|Play a Board or Card Game With Family:E|Call a Relative for 10 Minutes:E",
+"Wildcard ⚡":"Cold Shower Only:B|Wake Up at 5 AM:B|Try a Food You've Never Had:E|Declutter 20 Items:H|Learn 10 Words in a New Language:E|Cook a Brand-New Dish:H|Take 5 Beautiful Photos:E|3 Hours Without Your Phone:B|Draw a Self-Portrait in 5 Minutes:E|Wear an Outfit You Never Pair Together:E|Use Your Other Hand for One Meal:E|Pick Up 10 Pieces of Litter With Gloves:H|Learn a Magic Trick:H|Write a 4-Line Poem and Read It Aloud:H|Organise Your Phone Home Screen:E|Make a Paper Plane That Flies 5 Metres:E|Listen to a Music Genre You Never Play:E|Water a Plant or Plant a Seed:E|Donate Something You No Longer Use:H|Take a New Route on Your Usual Trip:E|Memorise 10 Country Capitals:H|Record a 30-Second Talent Video:H|No Online Shopping for 24 Hours:E|Sing One Full Song in Front of Someone:B|Deep-Clean Your Whole Room:B"};
+const ALL=Object.entries(LIST).flatMap(([cat,v])=>v.split("|").map(x=>{const [name,k]=x.split(":");return{name,cat,diff:LV[k][0],xp:LV[k][1]}}));
+const MOODS=["😤 Too Easy","💦 Sweat Mode","🔥 Beast Mode","💀 Barely Survived"];
+const $=id=>document.getElementById(id);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let done=load("completedHistory",load("dc_history",[])),active=load("activeDare",null);
+let streakCount=load("streakCount",0),bestStreak=load("bestStreak",0),lastDate=load("lastCompletedDate","");
+let cat="All",mood=MOODS[0],file=null,busy=false,muted=load("muted",false),site=load("siteUrl",DEF),ac;
+
+const day=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.toDateString()};
+const streak=()=>lastDate===day()||lastDate===day(-1)?streakCount:0;
+const bare=()=>site.replace(/^https?:\/\//,"");
+
+function tone(f,len=.06,type="sine",delay=0,vol=.12){
+  if(muted)return;
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+  const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+delay;
+  o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len)}catch{}
+}
+const chime=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.7,"triangle",i*.08));
+document.addEventListener("click",e=>{if(e.target.closest("button,a"))tone(320,.07)});
+
+function toast(m){const t=$("toast");(document.querySelector("dialog[open]")||document.body).appendChild(t);
+  t.textContent=m;t.classList.remove("hide");clearTimeout(t.timer);t.timer=setTimeout(()=>t.classList.add("hide"),2600)}
+function pills(box,items,sel,pick){box.replaceChildren(...items.map(x=>{const b=document.createElement("button");
+  b.textContent=x;b.className="pill"+(x===sel?" on":"");b.setAttribute("aria-pressed",x===sel);
+  b.onclick=()=>{pick(x);pills(box,items,x,pick)};return b}))}
+
+function render(){
+  $("streak").textContent="🔥 Streak "+streak();$("count").textContent="🏆 Done "+done.length;
+  $("mute").textContent=muted?"🔇":"🔊";
+  $("active").classList.toggle("hide",!active);
+  if(active){$("activeName").textContent=active.name;$("slot").textContent=active.name;$("tag").textContent=`${active.diff} · +${active.xp} XP`}
+  const items=done.slice().reverse().map(h=>{const li=document.createElement("li"),n=document.createElement("b"),m=document.createElement("p"),btn=document.createElement("button");
+    n.textContent=h.name;m.textContent=`${h.mood}, ${new Date(h.at).toLocaleString([],{dateStyle:"medium",timeStyle:"short"})}`;
+    btn.textContent="Re-share poster";btn.className="pill";btn.onclick=()=>show(h);li.append(n,m,btn);return li});
+  if(!items.length){const li=document.createElement("li");li.textContent="Nothing yet. Spin your first dare.";items.push(li)}
+  $("history").replaceChildren(...items);
+  $("history").insertAdjacentHTML("afterbegin",`<li><small>Best streak: ${bestStreak} | Total XP: ${done.reduce((t,h)=>t+(h.xp||0),0)}</small></li>`);
+  tick();
+}
+function tick(){if(!active)return;
+  const s=Math.max(0,Math.floor((active.start+864e5-Date.now())/1000));
+  $("timer").textContent=[s/3600,s%3600/60,s%60].map(n=>String(Math.floor(n)).padStart(2,"0")).join(":");
+  $("done").disabled=!s||busy}
+
+function begin(d){active={...d,start:Date.now()};store("activeDare",active);render();$("active").scrollIntoView({behavior:"smooth",block:"nearest"})}
+const lock=v=>{busy=v;["spin","add","reroll","done"].forEach(i=>$(i).disabled=v)};
+function spin(){
+  if(busy)return;
+  const pool=ALL.filter(d=>(cat==="All"||d.cat===cat)&&d.name!==active?.name);
+  lock(true);$("slot").classList.add("spinning");$("slot").scrollIntoView({behavior:"smooth",block:"center"});
+  let i=0;
+  (function roll(){const d=pool[Math.random()*pool.length|0];
+    $("slot").textContent=d.name;tone(1200,.025,"square",0,.05);navigator.vibrate?.(8);
+    if(++i<24)return setTimeout(roll,45+i*i*.55);
+    $("slot").classList.remove("spinning");lock(false);navigator.vibrate?.(80);tone(880,.3,"triangle");begin(d)})();
+}
+$("spin").onclick=$("reroll").onclick=spin;
+$("add").onclick=()=>{const name=$("custom").value.trim();if(!name)return toast("Type your dare first");
+  $("custom").value="";begin({name,cat:"Custom",diff:"CUSTOM",xp:250})};
+$("mute").onclick=()=>{muted=!muted;store("muted",muted);render()};
+
+function confetti(host){
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  const c=$("fx"),x=c.getContext("2d");host.appendChild(c);c.width=innerWidth;c.height=innerHeight;
+  const cols=["#ccff00","#7c3aed","#fff","#ff4d8d","#22d3ee"];
+  const bits=Array.from({length:170},(_,i)=>({x:c.width/2,y:c.height*.65,vx:(Math.random()-.5)*16,vy:-Math.random()*20-4,col:cols[i%5]}));
+  let f=0;(function draw(){x.clearRect(0,0,c.width,c.height);
+    bits.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.45;p.vx*=.98;x.fillStyle=p.col;x.fillRect(p.x,p.y,8,12)});
+    if(++f<120)requestAnimationFrame(draw);else x.clearRect(0,0,c.width,c.height)})();
+}
+$("done").onclick=()=>{if(busy||!active)return;$("quote").value="";mood=MOODS[0];pills($("moods"),MOODS,mood,v=>mood=v);
+  $("check").showModal();confetti($("check"));chime()};
+["Legit harder than it looks!","Streak kept alive 🔥","Who's beating this?"].forEach(t=>{const b=document.createElement("button");
+  b.textContent=t;b.className="pill";b.onclick=()=>$("quote").value=t;$("chips").append(b)});
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
+
+function fit(x,text,size,width,max){for(;;size-=4){x.font=`900 ${size}px system-ui,sans-serif`;const L=[""];let broke=false;
+  for(const w of text.split(/\s+/)){const t=(L[L.length-1]+" "+w).trim();
+    if(x.measureText(t).width<=width){L[L.length-1]=t;continue}
+    if(L[L.length-1])L.push("");
+    for(const ch of w){if(x.measureText(L[L.length-1]+ch).width>width){L.push("");broke=true}L[L.length-1]+=ch}}
+  if((L.length<=max&&!broke)||size<=36)return{L,size}}}
+function box(x,X,Y,w,h,r,fill){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.fillStyle=fill;x.fill()}
+function text(x,s,y,size,color,X=540,w=920){x.font=`900 ${size}px system-ui,sans-serif`;x.fillStyle=color;x.fillText(s,X,y,w)}
+function poster(e){
+  const c=$("poster"),x=c.getContext("2d");x.textAlign="center";
+  x.fillStyle="#08080c";x.fillRect(0,0,1080,1920);
+  const g=x.createRadialGradient(950,200,0,950,200,1100);g.addColorStop(0,"rgba(124,58,237,.75)");g.addColorStop(1,"rgba(124,58,237,0)");x.fillStyle=g;x.fillRect(0,0,1080,1920);
+  x.fillStyle="rgba(204,255,0,.07)";for(let i=0;i<1920;i+=90){x.fillRect(0,i,1080,2);x.fillRect(i,0,2,1920)}
+  text(x,"DARE CLUB FZN",190,104,"#fff");text(x,"by @fzn_thahseer",250,40,"#fff");text(x,"OFFICIAL COMPLETION CARD",312,42,"#ccff00");
+  box(x,80,350,450,120,60,"#ccff00");text(x,`🔥 STREAK ${e.streak??1}`,428,50,"#000",305,400);
+  box(x,550,350,450,120,60,"#7c3aed");text(x,`${e.diff||"DARE"} +${e.xp||0} XP`,426,42,"#fff",775,400);
+  const t=fit(x,e.name.toUpperCase(),140,920,4),lh=t.size*1.1;
+  t.L.forEach((l,i)=>text(x,l,780-(t.L.length-1)*lh/2+i*lh+t.size*.3,t.size,i%2?"#ccff00":"#fff"));
+  box(x,80,1110,920,410,40,"rgba(255,255,255,.09)");text(x,e.mood,1205,58,"#ccff00");
+  const q=fit(x,`"${e.quote||"Dare done. Your turn."}"`,54,820,4);
+  q.L.forEach((l,i)=>text(x,l,1375-(q.L.length-1)*q.size*.65+i*q.size*1.3,q.size,"#fff"));
+  box(x,60,1580,960,270,44,"#ccff00");text(x,"TAKE THE DARE 👉",1660,56,"#000");
+  text(x,bare(),1738,48,"#000");text(x,"Tag @fzn_thahseer on your Story to get featured!",1810,36,"#000");
+  const bin=atob(c.toDataURL("image/png").split(",")[1]);
+  file=new File([Uint8Array.from(bin,ch=>ch.charCodeAt(0))],"dareclub-story.png",{type:"image/png"});
+}
+function show(e){poster(e);$("share").showModal()}
+$("make").onclick=()=>{if(!active)return;
+  if(lastDate!==day()){streakCount=streak()+1;lastDate=day()}
+  bestStreak=Math.max(bestStreak,streakCount);
+  const e={name:active.name,diff:active.diff,xp:active.xp,mood,quote:$("quote").value.trim(),at:Date.now(),streak:streakCount};
+  done.push(e);active=null;
+  Object.entries({completedHistory:done,activeDare:null,streakCount,bestStreak,lastCompletedDate:lastDate}).forEach(([k,v])=>store(k,v));
+  $("slot").textContent="Dare crushed!";$("tag").textContent="Spin for your next one";
+  $("check").close();render();show(e);confetti($("share"))};
+
+function download(){const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+$("save").onclick=download;
+$("send").onclick=async()=>{
+  if(!navigator.canShare?.({files:[file]})){download();return toast("Sharing not supported here. Saving instead.")}
+  try{await navigator.share({files:[file],title:"DARE CLUB FZN Challenge"})}
+  catch(e){if(e.name!=="AbortError")toast("Share failed. Use Save Poster Image")}};
+$("copy").onclick=async()=>{const u="https://"+bare(),ok="Link copied! Add it as a Link Sticker on IG";
+  try{await navigator.clipboard.writeText(u);toast(ok)}
+  catch{const t=document.createElement("textarea");t.value=u;$("share").append(t);t.select();const c=document.execCommand("copy");t.remove();toast(c?ok:u)}};
+$("gear").onclick=()=>{$("url").value=site;$("settings").classList.toggle("hide")};
+$("saveUrl").onclick=()=>{site=$("url").value.trim()||DEF;store("siteUrl",site);$("settings").classList.add("hide");toast("Link saved")};
+pills($("cats"),["All",...Object.keys(LIST)],cat,v=>cat=v);
+render();setInterval(tick,1000);
+</script>
+</body>
+</html>
